@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Ebti" width="420" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo.png" />
+    <img src="assets/logo-light.png" alt="Ebti" width="400" />
+  </picture>
 </p>
 
 <h1 align="center">Ebti</h1>
