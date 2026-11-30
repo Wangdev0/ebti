@@ -1,7 +1,11 @@
 {
   "name": "ebti",
   "version": "1.0.0",
-  "description": "Open-source market event engine. One normalized record for every venue.",
+  "description": "Open-source market event engine. Solana, Robinhood Chain, and file imports become one record: who, action, asset, time, and a proof you can recompute.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wangdev0/ebti.git"
+  },
   "license": "MIT",
   "type": "module",
   "bin": {

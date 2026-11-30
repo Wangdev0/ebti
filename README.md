@@ -8,11 +8,18 @@
 
 <h1 align="center">Ebti</h1>
 
-<p align="center">Open-source market event engine. One record for every venue.</p>
+<p align="center">
+  <strong>Open-source market event engine. One record for every venue.</strong><br />
+  Solana, Robinhood Chain, and a file import become the same event: who, action, asset, time, and a proof.
+</p>
 
-Ebti reads activity from Solana, Robinhood Chain, and a file import, then writes one normalized event: who did what, to which asset, when, and a proof you can recompute.
+<p align="center">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue" />
+  <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22-339933" />
+  <img alt="Tests" src="https://github.com/Wangdev0/ebti/actions/workflows/test.yml/badge.svg" />
+</p>
 
-The same program can take another venue later. A brokerage export is already a file import. The record does not change.
+A wallet on Solana, a transfer on Robinhood Chain, and a row from a brokerage file do not share a format. Ebti gives them one. Each row says who acted, what they did, which asset moved, when it happened, and which transaction or source line it came from. Edit the row and the proof no longer matches.
 
 ## Run
 
@@ -24,7 +31,7 @@ npm test
 npm run demo
 ```
 
-`npm run demo` writes `out/events.jsonl` from the three sample venues and verifies every row.
+`npm run demo` reads the three samples, writes `out/events.jsonl`, and checks every row.
 
 ```bash
 npx ebti ingest --venue solana --input fixtures/solana.json --out out/events.jsonl
@@ -34,28 +41,53 @@ npx ebti verify --events out/events.jsonl
 npx ebti query --events out/events.jsonl --asset USDC
 ```
 
-## Record
+`--venue` accepts `solana`, `robinhood-chain` (`robinhood`), and `file` (`csv`).
+
+## One record
+
+This swap comes from `fixtures/solana.json`. The `id` is the content hash.
+
+```json
+{
+  "id": "89fa49dc0383f184fec18af001d5ce51c2758ecb4e8a6a72cc52e7b2453ae378",
+  "venue": "solana",
+  "account": "7EqQdEULxWcraVx3mXKFjc84LhCkMG78XXQqHj3nF6nL",
+  "action": "swap",
+  "asset": { "kind": "token", "symbol": "USDC", "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" },
+  "amount": "250000000",
+  "quoteAsset": { "kind": "native", "symbol": "SOL", "address": "native" },
+  "quoteAmount": "2000000000",
+  "time": "2026-11-30T00:00:00.000Z",
+  "proof": {
+    "method": "signature",
+    "ref": "5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW",
+    "block": "312000111",
+    "chainId": "solana",
+    "contentHash": "89fa49dc0383f184fec18af001d5ce51c2758ecb4e8a6a72cc52e7b2453ae378"
+  }
+}
+```
 
 | Field | Meaning |
 | --- | --- |
 | `account` | Who |
 | `action` | `buy`, `sell`, `swap`, `mint`, `transfer`, `list`, `cancel`, `fill` |
 | `asset` / `amount` | What moved, in base units |
-| `quoteAsset` / `quoteAmount` | What was given in a buy, sell, or swap |
-| `time` | UTC time, `2026-11-30T00:00:00.000Z` |
-| `proof` | Transaction signature, transaction hash, or `file:line`, plus the content hash |
+| `quoteAsset` / `quoteAmount` | What was given, for a buy, sell, or swap |
+| `time` | UTC, `2026-11-30T00:00:00.000Z` |
+| `proof` | Solana signature, chain transaction hash, or `file:line`, plus the content hash |
 
-`id` is that content hash. Details are in [docs/event-format.md](docs/event-format.md).
+The hash rules are in [docs/event-format.md](docs/event-format.md).
 
 ## Venues
 
-- `solana` reads balance changes. One asset in and one asset out is a swap. A fee-sized SOL change is ignored. A failed transaction is skipped.
-- `robinhood-chain` reads chain `4663` transfer logs. A mint from the zero address, a two-sided swap, and an explicit `list` / `cancel` / `fill` all land on the same record.
-- `file` (alias `csv`) reads a headered CSV. Put any other venue name in the `venue` column. Amounts are base-unit integers.
+- **Solana.** Balance changes. One asset in and one asset out is a swap. A fee-sized SOL change is ignored. A failed transaction is skipped.
+- **Robinhood Chain.** Chain id `4663`. A mint from the zero address, a two-sided swap, and an explicit list, cancel, or fill use the same record.
+- **File.** A headered CSV. Set the `venue` column to name the source, including a brokerage export. Amounts are base-unit integers.
 
 ## Proof
 
-`ebti verify` recomputes the hash and checks the anchor shape. Editing a field breaks the hash. The anchor points at the source transaction or source line. It does not re-execute the chain.
+`ebti verify` recomputes the hash and checks the anchor. The anchor points at the transaction or the source line. It does not re-execute the chain.
 
 ## License
 
