@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { ingest } from "../src/engine/ingest.js";
+import { explainEvent } from "../src/engine/explain.js";
 import { run } from "../src/engine/run.js";
 import { verify } from "../src/proof/verify.js";
 import { parseCsv } from "../src/venues/csv.js";
@@ -135,7 +136,7 @@ test("cli appends three venues, skips duplicates, and queries", () => {
   assert.match(again.stderr, /skipped 2 duplicate/);
   const verified = run(["verify", "--events", out]);
   assert.equal(verified.code, 0);
-  assert.match(verified.stdout, /^ok \d+\n$/);
+  assert.match(verified.stdout, /All \d+ records match their proof/);
   const queried = run(["query", "--events", out, "--asset", "AAPL", "--action", "buy"]);
   const rows = queried.stdout
     .trim()
@@ -143,4 +144,39 @@ test("cli appends three venues, skips duplicates, and queries", () => {
     .map((line) => JSON.parse(line) as { asset: { symbol: string } });
   assert.equal(rows.length, 1);
   assert.equal(rows[0]?.asset.symbol, "AAPL");
+});
+
+test("plain words turn base units into SOL and USDC", () => {
+  const events = ingest("solana", JSON.parse(readFileSync(join(root, "fixtures/solana.json"), "utf8")));
+  const swap = events.find((event) => event.action === "swap");
+  if (!swap) {
+    assert.fail("expected a swap");
+  }
+  assert.equal(
+    explainEvent(swap),
+    "2026-11-30 00:00 UTC — 7EqQ…F6nL on Solana swapped 2 SOL for 250 USDC.",
+  );
+});
+
+test("build reads every venue and explains the log", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ebti-"));
+  const out = join(dir, "events.jsonl");
+  const built = run([
+    "build",
+    "--out",
+    out,
+    "--solana",
+    join(root, "fixtures/solana.json"),
+    "--robinhood",
+    join(root, "fixtures/robinhood.json"),
+    "--file",
+    join(root, "fixtures/trades.csv"),
+  ]);
+  assert.equal(built.code, 0);
+  assert.match(built.stdout, /8 records/);
+  assert.match(built.stdout, /swapped 2 SOL for 250 USDC/);
+  assert.match(built.stdout, /bought 10 AAPL/);
+  const shown = run(["show", "--events", out, "--action", "mint"]);
+  assert.match(shown.stdout, /minted 1 WIDGET #1/);
+  assert.match(shown.stdout, /minted 1 WIDGET #7/);
 });

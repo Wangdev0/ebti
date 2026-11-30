@@ -18,7 +18,7 @@
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && node --test dist-test/test",
     "ebti": "node dist/cli.js",
-    "demo": "npm run build && rm -rf out && node dist/cli.js ingest --venue solana --input fixtures/solana.json --out out/events.jsonl && node dist/cli.js ingest --venue robinhood-chain --input fixtures/robinhood.json --out out/events.jsonl --append && node dist/cli.js ingest --venue file --input fixtures/trades.csv --out out/events.jsonl --append && node dist/cli.js verify --events out/events.jsonl"
+    "demo": "npm run build && rm -rf out && node dist/cli.js build --out out/events.jsonl --solana fixtures/solana.json --robinhood fixtures/robinhood.json --file fixtures/trades.csv && node dist/cli.js verify --events out/events.jsonl"
   },
   "engines": {
     "node": ">=22"

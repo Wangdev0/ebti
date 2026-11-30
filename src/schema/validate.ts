@@ -51,6 +51,9 @@ function validateAsset(asset: AssetRef, label: string): void {
   if (asset.tokenId !== undefined) {
     requireText(asset.tokenId, `${label}.tokenId`);
   }
+  if (asset.decimals !== undefined && (!Number.isInteger(asset.decimals) || asset.decimals < 0 || asset.decimals > 36)) {
+    throw new Error(`${label}.decimals must be an integer from 0 to 36`);
+  }
 }
 
 function requireText(value: string, label: string): void {

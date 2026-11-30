@@ -92,12 +92,15 @@ function bodyOf(draft: EventDraft): Record<string, unknown> {
   return body;
 }
 
-function assetBody(asset: AssetRef): Record<string, string> {
-  const body: Record<string, string> = {
+function assetBody(asset: AssetRef): Record<string, string | number> {
+  const body: Record<string, string | number> = {
     address: asset.address,
     kind: asset.kind,
     symbol: asset.symbol,
   };
+  if (asset.decimals !== undefined) {
+    body.decimals = asset.decimals;
+  }
   if (asset.tokenId !== undefined) {
     body.tokenId = asset.tokenId;
   }
@@ -109,6 +112,7 @@ function copyAsset(asset: AssetRef): AssetRef {
     kind: asset.kind,
     symbol: asset.symbol,
     address: asset.address,
+    ...(asset.decimals !== undefined ? { decimals: asset.decimals } : {}),
     ...(asset.tokenId !== undefined ? { tokenId: asset.tokenId } : {}),
   };
 }

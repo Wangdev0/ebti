@@ -83,6 +83,7 @@ function draftFromRow(row: string[], index: Record<string, number>, filename: st
   const quoteKind = cell(row, index, "quote_kind");
   const quoteAmount = cell(row, index, "quote_amount");
   const hasQuote = [quoteSymbol, quoteAddress, quoteKind, quoteAmount].some((value) => value !== "");
+  const assetDecimals = optionalDecimals(cell(row, index, "asset_decimals"));
   const draft: EventDraft = {
     venue: cell(row, index, "venue") || "file",
     account: requiredCell(row, index, "account"),
@@ -92,6 +93,7 @@ function draftFromRow(row: string[], index: Record<string, number>, filename: st
       symbol: requiredCell(row, index, "asset_symbol"),
       address: requiredCell(row, index, "asset_address"),
       ...(cell(row, index, "asset_token_id") ? { tokenId: cell(row, index, "asset_token_id") } : {}),
+      ...(assetDecimals !== undefined ? { decimals: assetDecimals } : {}),
     },
     amount: integerString(requiredCell(row, index, "amount"), "amount"),
     time: toIso(requiredCell(row, index, "time")),
@@ -104,7 +106,13 @@ function draftFromRow(row: string[], index: Record<string, number>, filename: st
     if (!isKind(quoteKind)) {
       throw new Error("quote_kind is invalid");
     }
-    draft.quoteAsset = { kind: quoteKind, symbol: quoteSymbol, address: quoteAddress };
+    const quoteDecimals = optionalDecimals(cell(row, index, "quote_decimals"));
+    draft.quoteAsset = {
+      kind: quoteKind,
+      symbol: quoteSymbol,
+      address: quoteAddress,
+      ...(quoteDecimals !== undefined ? { decimals: quoteDecimals } : {}),
+    };
     draft.quoteAmount = integerString(quoteAmount, "quote_amount");
   }
   const counterparty = cell(row, index, "counterparty");
@@ -148,6 +156,20 @@ function isAction(value: string): value is Action {
 
 function isKind(value: string): value is AssetKind {
   return value === "native" || value === "token" || value === "nft";
+}
+
+function optionalDecimals(value: string): number | undefined {
+  if (value === "") {
+    return undefined;
+  }
+  if (!/^(0|[1-9][0-9]*)$/.test(value)) {
+    throw new Error("decimals must be an integer");
+  }
+  const decimals = Number(value);
+  if (decimals > 36) {
+    throw new Error("decimals must be from 0 to 36");
+  }
+  return decimals;
 }
 
 function integerString(value: string, label: string): string {

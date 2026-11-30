@@ -9,8 +9,8 @@
 <h1 align="center">Ebti</h1>
 
 <p align="center">
-  <strong>Open-source market event engine. One record for every venue.</strong><br />
-  Solana, Robinhood Chain, and a file import become the same event: who, action, asset, time, and a proof.
+  <strong>One story for every market.</strong><br />
+  Solana, Robinhood Chain, and a spreadsheet become the same kind of sentence.
 </p>
 
 <p align="center">
@@ -19,9 +19,13 @@
   <img alt="Tests" src="https://github.com/Wangdev0/ebti/actions/workflows/test.yml/badge.svg" />
 </p>
 
-A wallet on Solana, a transfer on Robinhood Chain, and a row from a brokerage file do not share a format. Ebti gives them one. Each row says who acted, what they did, which asset moved, when it happened, and which transaction or source line it came from. Edit the row and the proof no longer matches.
+A trade on Solana, a mint on Robinhood Chain, and a buy in a brokerage file do not look alike. Ebti reads all three and writes one line you can read:
 
-## Run
+> 2026-11-30 00:00 UTC — 7EqQ…F6nL on Solana swapped 2 SOL for 250 USDC.
+
+Each line still has a proof. Change the record, and the proof no longer matches.
+
+## Try it
 
 Node 22 or newer.
 
@@ -31,21 +35,59 @@ npm test
 npm run demo
 ```
 
-`npm run demo` reads the three samples, writes `out/events.jsonl`, and checks every row.
+The demo builds one log from the three samples and checks it. You will see who did what, then: `All 8 records match their proof.`
+
+Your own files:
 
 ```bash
-npx ebti ingest --venue solana --input fixtures/solana.json --out out/events.jsonl
-npx ebti ingest --venue robinhood-chain --input fixtures/robinhood.json --out out/events.jsonl --append
-npx ebti ingest --venue file --input fixtures/trades.csv --out out/events.jsonl --append
+npx ebti build --out out/events.jsonl \
+  --solana fixtures/solana.json \
+  --robinhood fixtures/robinhood.json \
+  --file fixtures/trades.csv
+
+npx ebti show --events out/events.jsonl
+npx ebti report --events out/events.jsonl
 npx ebti verify --events out/events.jsonl
-npx ebti query --events out/events.jsonl --asset USDC
 ```
 
-`--venue` accepts `solana`, `robinhood-chain` (`robinhood`), and `file` (`csv`).
+`show` is the story. `report` is the short count plus the story. `verify` checks that nobody edited a row. `query` prints the raw records when you want the data.
 
-## One record
+```bash
+npx ebti show --events out/events.jsonl --asset USDC
+npx ebti query --events out/events.jsonl --action swap
+```
 
-This swap comes from `fixtures/solana.json`. The `id` is the content hash.
+## What the demo says
+
+```text
+8 records.
+
+Where they came from
+  Robinhood Chain — 4
+  Solana — 2
+  Brokerage file — 1
+  File — 1
+
+What happened
+  swap — 3
+  mint — 2
+  buy — 1
+  list — 1
+  sell — 1
+
+In plain words
+2026-11-30 00:00 UTC — 7EqQ…F6nL on Solana swapped 2 SOL for 250 USDC.
+2026-11-30 00:01 UTC — 7EqQ…F6nL on Solana minted 1 WIDGET #1.
+2026-11-30 00:10 UTC — 0x11…1111 on Robinhood Chain minted 1 WIDGET #7.
+2026-11-30 00:11 UTC — 0x11…1111 on Robinhood Chain swapped 25 USDC for 0.001 ETH.
+2026-11-30 15:04 UTC — acct-1 in a brokerage file bought 10 AAPL for 25000 USD.
+```
+
+SOL is shown in SOL, not lamports. USDC is shown in USDC. ETH is shown in ETH. A stock with no decimals stays as the number in the file. Set `decimals` on the asset when you know them.
+
+## The record underneath
+
+The sentence comes from one JSON record. `id` is a hash of that record. The sample below is the first Solana swap.
 
 ```json
 {
@@ -68,26 +110,26 @@ This swap comes from `fixtures/solana.json`. The `id` is the content hash.
 }
 ```
 
-| Field | Meaning |
+| Field | In the sentence |
 | --- | --- |
 | `account` | Who |
-| `action` | `buy`, `sell`, `swap`, `mint`, `transfer`, `list`, `cancel`, `fill` |
-| `asset` / `amount` | What moved, in base units |
-| `quoteAsset` / `quoteAmount` | What was given, for a buy, sell, or swap |
-| `time` | UTC, `2026-11-30T00:00:00.000Z` |
-| `proof` | Solana signature, chain transaction hash, or `file:line`, plus the content hash |
+| `action` | swapped, bought, sold, minted, moved, listed |
+| `asset` and `amount` | What they received or moved |
+| `quoteAsset` and `quoteAmount` | What they gave |
+| `time` | When, in UTC |
+| `proof` | The transaction or the file line it came from |
 
-The hash rules are in [docs/event-format.md](docs/event-format.md).
+Hash rules are in [docs/event-format.md](docs/event-format.md).
 
-## Venues
+## Where a row can come from
 
-- **Solana.** Balance changes. One asset in and one asset out is a swap. A fee-sized SOL change is ignored. A failed transaction is skipped.
-- **Robinhood Chain.** Chain id `4663`. A mint from the zero address, a two-sided swap, and an explicit list, cancel, or fill use the same record.
-- **File.** A headered CSV. Set the `venue` column to name the source, including a brokerage export. Amounts are base-unit integers.
+- **Solana.** Wallet balance changes. One asset in and one asset out is a swap. A tiny SOL fee is ignored. A failed transaction is skipped.
+- **Robinhood Chain.** Chain id `4663`. Mints, swaps, and an explicit list, cancel, or fill.
+- **A file.** A CSV. Use the `venue` column to name the source, such as a brokerage export. Amounts are whole base units. Add `asset_decimals` when the file should be spoken in human units.
 
 ## Proof
 
-`ebti verify` recomputes the hash and checks the anchor. The anchor points at the transaction or the source line. It does not re-execute the chain.
+`ebti verify` recomputes the hash. The proof points at the Solana signature, the Robinhood Chain transaction, or `file:line`. It does not re-run the chain. It tells you the row still matches the source it was sealed from.
 
 ## License
 

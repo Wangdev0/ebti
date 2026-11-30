@@ -24,6 +24,7 @@ export interface AssetRef {
   symbol: string;
   address: string;
   tokenId?: string;
+  decimals?: number;
 }
 
 export interface ProofAnchor {
