@@ -16,7 +16,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && node --test dist-test/test",
+    "test": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && node --test dist-test/test/engine.test.js",
     "ebti": "node dist/cli.js",
     "demo": "npm run build && rm -rf out && node dist/cli.js build --out out/events.jsonl --solana fixtures/solana.json --robinhood fixtures/robinhood.json --file fixtures/trades.csv && node dist/cli.js verify --events out/events.jsonl"
   },
