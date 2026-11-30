@@ -1,9 +1,5 @@
 <p align="center">
-  <img src="assets/cover.png" alt="Ebti cover" width="960" />
-</p>
-
-<p align="center">
-  <img src="assets/logo.png" alt="Ebti logo" width="96" />
+  <img src="assets/logo.png" alt="Ebti" width="420" />
 </p>
 
 <h1 align="center">Ebti</h1>
