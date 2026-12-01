@@ -5,8 +5,9 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { ingest } from "../src/engine/ingest.js";
-import { explainEvent } from "../src/engine/explain.js";
+import { explainEvent, reportEvents } from "../src/engine/explain.js";
 import { run } from "../src/engine/run.js";
+import { seal } from "../src/proof/anchor.js";
 import { verify } from "../src/proof/verify.js";
 import { parseCsv } from "../src/venues/csv.js";
 
@@ -146,6 +147,29 @@ test("cli appends three venues, skips duplicates, and queries", () => {
   assert.equal(rows[0]?.asset.symbol, "AAPL");
 });
 
+test("report names a later day and the account that came back", () => {
+  const report = reportEvents([
+    sample("acct-1", "2026-11-30T00:00:00.000Z", "file:1"),
+    sample("acct-1", "2026-12-01T00:00:00.000Z", "file:2"),
+    sample("acct-2", "2026-11-30T00:00:00.000Z", "file:3"),
+  ]);
+  assert.match(report, /By day\n {2}2026-11-30 — 2\n {2}2026-12-01 — 1/);
+  assert.match(report, /acct-1 — 2 days/);
+  assert.doesNotMatch(report, /acct-2 —/);
+});
+
+function sample(account: string, time: string, ref: string) {
+  return seal({
+    venue: "file",
+    account,
+    action: "buy",
+    asset: { kind: "token", symbol: "AAPL", address: "AAPL" },
+    amount: "1",
+    time,
+    proof: { method: "source", ref },
+  });
+}
+
 test("plain words turn base units into SOL and USDC", () => {
   const events = ingest("solana", JSON.parse(readFileSync(join(root, "fixtures/solana.json"), "utf8")));
   const swap = events.find((event) => event.action === "swap");
@@ -174,6 +198,8 @@ test("build reads every venue and explains the log", () => {
   ]);
   assert.equal(built.code, 0);
   assert.match(built.stdout, /8 records/);
+  assert.match(built.stdout, /2026-11-30 — 8/);
+  assert.match(built.stdout, /No account came back on a later day/);
   assert.match(built.stdout, /swapped 2 SOL for 250 USDC/);
   assert.match(built.stdout, /bought 10 AAPL/);
   const shown = run(["show", "--events", out, "--action", "mint"]);
