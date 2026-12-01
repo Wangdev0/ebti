@@ -18,6 +18,11 @@
   <img alt="Tests" src="https://github.com/Wangdev0/ebti/actions/workflows/test.yml/badge.svg" />
 </p>
 
+<p align="center">
+  <a href="https://solscan.io/token/D9vgT3GsTTt8LekCzbid9SrPjbYXonysCnYgpbq4pump">ebti on Solana</a><br />
+  <code>D9vgT3GsTTt8LekCzbid9SrPjbYXonysCnYgpbq4pump</code>
+</p>
+
 A trade on Solana, a mint on Robinhood Chain, and a buy in a brokerage file do not look alike. Ebti reads all three and writes one line you can read:
 
 > 2026-11-30 00:00 UTC — 7EqQ…F6nL on Solana swapped 2 SOL for 250 USDC.
