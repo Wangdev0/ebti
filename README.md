@@ -112,10 +112,11 @@ The sentence comes from one JSON record. `id` is a hash of that record. The samp
 | Field | In the sentence |
 | --- | --- |
 | `account` | Who |
-| `action` | swapped, bought, sold, minted, moved, listed |
+| `action` | swapped, bought, sold, minted, moved, listed, opened, closed, liquidated, settled, redeemed |
 | `asset` and `amount` | What they received or moved |
 | `quoteAsset` and `quoteAmount` | What they gave |
 | `time` | When, in UTC |
+| `side` | long or short, when the row has one |
 | `proof` | The transaction or the file line it came from |
 
 Hash rules are in [docs/event-format.md](docs/event-format.md).

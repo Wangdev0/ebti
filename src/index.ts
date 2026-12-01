@@ -5,4 +5,4 @@ export { queryEvents } from "./engine/query.js";
 export { dumpJsonl, mergeEvents, parseJsonl } from "./engine/store.js";
 export { explainEvent, reportEvents, speakAmount } from "./engine/explain.js";
 export { run } from "./engine/run.js";
-export type { Action, AssetRef, EventDraft, MarketEvent, Proof } from "./schema/event.js";
+export type { Action, AssetRef, EventDraft, MarketEvent, Proof, Side } from "./schema/event.js";

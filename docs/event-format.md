@@ -23,7 +23,7 @@ Every venue writes the same record.
 }
 ```
 
-`amount` is a base-unit integer string. `time` is UTC ISO-8601 with milliseconds. `id` and `proof.contentHash` are the same SHA-256. `ebti show` turns known units into words: SOL uses 9 decimals, ETH uses 18, USDC uses 6, and an NFT stays a count. Set `decimals` on the asset when the file should use a different scale.
+`amount` is a base-unit integer string. `time` is UTC ISO-8601 with milliseconds. `id` and `proof.contentHash` are the same SHA-256. An optional `side` is `long` or `short`. It is part of the hash when it is set, and it is left out when it is not. `action` can also be `open`, `close`, `liquidate`, `fund`, `settle`, or `redeem`. `ebti show` turns known units into words: SOL uses 9 decimals, ETH uses 18, USDC uses 6, and an NFT stays a count. Set `decimals` on the asset when the file should use a different scale.
 
 The hashed body is the record without `id` and without `proof.contentHash`. Object keys are sorted, empty fields are omitted, and the bytes are UTF-8 JSON. `ebti verify` recomputes that hash and checks the anchor shape:
 

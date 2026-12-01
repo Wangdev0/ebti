@@ -36,6 +36,18 @@ export function explainEvent(event: MarketEvent): string {
       return `${when} — ${who} ${where} canceled a listing for ${got}.`;
     case "fill":
       return `${when} — ${who} ${where} filled an order for ${got}.`;
+    case "open":
+      return `${when} — ${who} ${where} opened ${event.side ? `${event.side} ` : ""}${got}.`;
+    case "close":
+      return `${when} — ${who} ${where} closed ${event.side ? `${event.side} ` : ""}${got}.`;
+    case "liquidate":
+      return `${when} — ${who} ${where} was liquidated on ${event.side ? `${event.side} ` : ""}${got}.`;
+    case "fund":
+      return `${when} — ${who} ${where} paid funding of ${got}.`;
+    case "settle":
+      return `${when} — ${who} ${where} settled ${event.side ? `${event.side} ` : ""}${got}.`;
+    case "redeem":
+      return `${when} — ${who} ${where} redeemed ${got}.`;
     default: {
       const unexpected: never = action;
       throw new Error(`unknown action ${String(unexpected)}`);

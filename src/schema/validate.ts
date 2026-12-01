@@ -2,6 +2,7 @@ import {
   ACTIONS,
   ASSET_KINDS,
   PROOF_METHODS,
+  SIDES,
   type AssetRef,
   type EventDraft,
 } from "./event.js";
@@ -32,6 +33,9 @@ export function validateDraft(draft: EventDraft): void {
   }
   if (draft.counterparty !== undefined) {
     requireText(draft.counterparty, "counterparty");
+  }
+  if (draft.side !== undefined && !SIDES.includes(draft.side)) {
+    throw new Error(`unknown side ${draft.side}`);
   }
   if (!isIsoMs(draft.time)) {
     throw new Error("time must be UTC ISO-8601 with milliseconds");
