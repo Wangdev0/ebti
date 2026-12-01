@@ -7,9 +7,19 @@ export const ACTIONS = [
   "list",
   "cancel",
   "fill",
+  "open",
+  "close",
+  "liquidate",
+  "fund",
+  "settle",
+  "redeem",
 ] as const;
 
 export type Action = (typeof ACTIONS)[number];
+
+export const SIDES = ["long", "short"] as const;
+
+export type Side = (typeof SIDES)[number];
 
 export const ASSET_KINDS = ["native", "token", "nft"] as const;
 
@@ -48,6 +58,7 @@ export interface MarketEvent {
   quoteAsset?: AssetRef;
   quoteAmount?: string;
   counterparty?: string;
+  side?: Side;
   time: string;
   proof: Proof;
 }
@@ -61,6 +72,7 @@ export interface EventDraft {
   quoteAsset?: AssetRef;
   quoteAmount?: string;
   counterparty?: string;
+  side?: Side;
   time: string;
   proof: ProofAnchor;
 }
