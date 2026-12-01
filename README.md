@@ -49,7 +49,7 @@ npx ebti report --events out/events.jsonl
 npx ebti verify --events out/events.jsonl
 ```
 
-`show` is the story. `report` is the short count plus the story. `verify` checks that nobody edited a row. `query` prints the raw records when you want the data.
+`show` is the story. `report` is the short count, the days, who came back, and the story. `verify` checks that nobody edited a row. `query` prints the raw records when you want the data.
 
 ```bash
 npx ebti show --events out/events.jsonl --asset USDC
