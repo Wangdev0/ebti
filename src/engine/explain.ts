@@ -56,6 +56,19 @@ export function reportEvents(events: MarketEvent[]): string {
   for (const [name, count] of counts(events, (event) => event.action)) {
     lines.push(`  ${name} — ${count}`);
   }
+  lines.push("", "By day");
+  for (const [day, count] of byDay(events)) {
+    lines.push(`  ${day} — ${count}`);
+  }
+  lines.push("", "Who came back");
+  const returned = accountsWhoReturned(events);
+  if (returned.length === 0) {
+    lines.push("  No account came back on a later day.");
+  } else {
+    for (const [account, days] of returned) {
+      lines.push(`  ${shortAccount(account)} — ${days} days`);
+    }
+  }
   lines.push("", "In plain words");
   const sorted = orderEvents(events);
   for (const event of sorted.slice(0, 20)) {
@@ -147,6 +160,28 @@ function venueTitle(venue: string): string {
     default:
       return venue;
   }
+}
+
+function byDay(events: MarketEvent[]): Array<[string, number]> {
+  const map = new Map<string, number>();
+  for (const event of events) {
+    const day = event.time.slice(0, 10);
+    map.set(day, (map.get(day) ?? 0) + 1);
+  }
+  return [...map.entries()].sort((left, right) => left[0].localeCompare(right[0]));
+}
+
+function accountsWhoReturned(events: MarketEvent[]): Array<[string, number]> {
+  const daysByAccount = new Map<string, Set<string>>();
+  for (const event of events) {
+    const days = daysByAccount.get(event.account) ?? new Set<string>();
+    days.add(event.time.slice(0, 10));
+    daysByAccount.set(event.account, days);
+  }
+  return [...daysByAccount.entries()]
+    .filter((entry) => entry[1].size > 1)
+    .map(([account, days]) => [account, days.size] as [string, number])
+    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]));
 }
 
 function counts(events: MarketEvent[], label: (event: MarketEvent) => string): Array<[string, number]> {
