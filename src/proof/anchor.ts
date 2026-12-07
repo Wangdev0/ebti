@@ -20,6 +20,7 @@ export function seal(draft: EventDraft): MarketEvent {
     ...(draft.quoteAsset ? { quoteAsset: draft.quoteAsset } : {}),
     ...(draft.quoteAmount !== undefined ? { quoteAmount: draft.quoteAmount } : {}),
     ...(draft.counterparty !== undefined ? { counterparty: draft.counterparty } : {}),
+    ...(draft.side !== undefined ? { side: draft.side } : {}),
     time: draft.time,
     proof: {
       ...draft.proof,
@@ -57,6 +58,9 @@ export function draftFromEvent(event: MarketEvent): EventDraft {
   if (event.counterparty !== undefined) {
     draft.counterparty = event.counterparty;
   }
+  if (event.side !== undefined) {
+    draft.side = event.side;
+  }
   return draft;
 }
 
@@ -82,6 +86,9 @@ function bodyOf(draft: EventDraft): Record<string, unknown> {
   };
   if (draft.counterparty !== undefined) {
     body.counterparty = draft.counterparty;
+  }
+  if (draft.side !== undefined) {
+    body.side = draft.side;
   }
   if (draft.quoteAmount !== undefined) {
     body.quoteAmount = draft.quoteAmount;

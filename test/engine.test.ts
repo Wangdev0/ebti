@@ -146,6 +146,27 @@ test("cli appends three venues, skips duplicates, and queries", () => {
   assert.equal(rows[0]?.asset.symbol, "AAPL");
 });
 
+test("a file can open a long and the side is part of the proof", () => {
+  const csv = [
+    "time,account,action,asset_symbol,asset_address,asset_kind,amount,side",
+    "2026-12-01T00:00:00.000Z,acct-1,open,SOL,native,native,2000000000,long",
+  ].join("\n");
+  const [opened] = ingest("file", { filename: "positions.csv", csv });
+  if (!opened) {
+    assert.fail("expected an open");
+  }
+  assert.equal(opened.action, "open");
+  assert.equal(opened.side, "long");
+  assert.equal(verify(opened).ok, true);
+  assert.equal(
+    explainEvent(opened),
+    "2026-12-01 00:00 UTC — acct-1 in a file opened long 2 SOL.",
+  );
+  const tampered = { ...opened };
+  delete tampered.side;
+  assert.equal(verify(tampered).ok, false);
+});
+
 test("plain words turn base units into SOL and USDC", () => {
   const events = ingest("solana", JSON.parse(readFileSync(join(root, "fixtures/solana.json"), "utf8")));
   const swap = events.find((event) => event.action === "swap");

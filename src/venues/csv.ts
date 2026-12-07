@@ -119,6 +119,13 @@ function draftFromRow(row: string[], index: Record<string, number>, filename: st
   if (counterparty) {
     draft.counterparty = counterparty;
   }
+  const side = cell(row, index, "side");
+  if (side) {
+    if (side !== "long" && side !== "short") {
+      throw new Error(`unknown side ${side}`);
+    }
+    draft.side = side;
+  }
   return draft;
 }
 
