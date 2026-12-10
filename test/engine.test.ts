@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { ingest } from "../src/engine/ingest.js";
-import { explainEvent } from "../src/engine/explain.js";
+import { explainEvent, reportEvents } from "../src/engine/explain.js";
 import { run } from "../src/engine/run.js";
 import { verify } from "../src/proof/verify.js";
 import { parseCsv } from "../src/venues/csv.js";
@@ -156,6 +156,32 @@ test("plain words turn base units into SOL and USDC", () => {
     explainEvent(swap),
     "2026-11-30 00:00 UTC — 7EqQ…F6nL on Solana swapped 2 SOL for 250 USDC.",
   );
+});
+
+test("report splits records by day and names who came back on a later day", () => {
+  const header = "time,account,action,asset_symbol,asset_address,asset_kind,amount\n";
+  const row = (time: string, account: string) =>
+    `${time},${account},buy,AAPL,AAPL,token,10\n`;
+  const events = ingest("file", {
+    filename: "book.csv",
+    csv:
+      header +
+      row("2026-11-30T01:00:00.000Z", "acct-1") +
+      row("2026-11-30T02:00:00.000Z", "acct-2") +
+      row("2026-11-30T03:00:00.000Z", "acct-3") +
+      row("2026-11-30T04:00:00.000Z", "acct-3") +
+      row("2026-12-01T01:00:00.000Z", "acct-1"),
+  });
+  const report = reportEvents(events);
+  assert.match(report, /By day\n {2}2026-11-30 — 4\n {2}2026-12-01 — 1\n/);
+  const cameBack = report.split("Who came back\n")[1]?.split("\n\nIn plain words")[0] ?? "";
+  assert.match(cameBack, /acct-1/);
+  assert.doesNotMatch(cameBack, /acct-2/);
+  assert.doesNotMatch(cameBack, /acct-3/);
+
+  const sameDay = reportEvents(events.slice(0, 2));
+  const nobody = sameDay.split("Who came back\n")[1]?.split("\n\nIn plain words")[0] ?? "";
+  assert.match(nobody, /Nobody came back on a later day/);
 });
 
 test("build reads every venue and explains the log", () => {
