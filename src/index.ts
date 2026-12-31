@@ -6,3 +6,5 @@ export { dumpJsonl, mergeEvents, parseJsonl } from "./engine/store.js";
 export { explainEvent, reportEvents, speakAmount } from "./engine/explain.js";
 export { run } from "./engine/run.js";
 export type { Action, AssetRef, EventDraft, MarketEvent, Proof } from "./schema/event.js";
+export { fetchHyperliquidFills } from "./venues/hyperliquid.js";
+export type { HyperliquidBundle, HyperliquidClient, HyperliquidFetchOptions } from "./venues/hyperliquid.js";
