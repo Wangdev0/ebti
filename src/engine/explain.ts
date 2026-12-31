@@ -129,6 +129,10 @@ function place(venue: string): string {
       return "in a brokerage file";
     case "file":
       return "in a file";
+    case "hyperliquid":
+      return "on Hyperliquid";
+    case "hyperliquid-testnet":
+      return "on Hyperliquid Testnet";
     default:
       return `in ${venue}`;
   }
@@ -144,6 +148,10 @@ function venueTitle(venue: string): string {
       return "Brokerage file";
     case "file":
       return "File";
+    case "hyperliquid":
+      return "Hyperliquid";
+    case "hyperliquid-testnet":
+      return "Hyperliquid Testnet";
     default:
       return venue;
   }

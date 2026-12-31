@@ -56,6 +56,23 @@ npx ebti show --events out/events.jsonl --asset USDC
 npx ebti query --events out/events.jsonl --action swap
 ```
 
+## Hyperliquid
+
+Read the public trades of a Hyperliquid account without a private key. This uses [@siebly/hyperliquid-api](https://docs.siebly.com/hyperliquid/).
+
+```bash
+npx ebti fetch-hyperliquid --account 0x1111111111111111111111111111111111111111 --out out/events.jsonl --append
+```
+
+Replace the example address with the public address you want to read. Without a time range, the command reads up to 2,000 recent fills. Add `--since` and `--until` with UTC dates or ISO timestamps to read a time range. Hyperliquid provides only the 10,000 most recent fills for an account.
+
+- `--coin BTC` keeps one market. Use the market identifier, such as @107 for a Spot pair or xyz:AAPL for a HIP-3 market.
+- `--testnet` reads Hyperliquid Testnet and stores the rows under hyperliquid-testnet.
+- `--append` adds new rows to an existing log and skips rows already stored.
+- `--save-input out/hyperliquid.json` saves the downloaded data so that `ebti ingest --venue hyperliquid --input out/hyperliquid.json --out out/copy.jsonl` can read it again offline.
+
+The quote amount is the product of the fill price and size, before trading costs.
+
 ## What the demo says
 
 ```text
@@ -124,6 +141,7 @@ Hash rules are in [docs/event-format.md](docs/event-format.md).
 
 - **Solana.** Wallet balance changes. One asset in and one asset out is a swap. A tiny SOL fee is ignored. A failed transaction is skipped.
 - **Robinhood Chain.** Chain id `4663`. Mints, swaps, and an explicit list, cancel, or fill.
+- **Hyperliquid.** Public Spot and perpetual fills for an account, including HIP-3 markets, fetched with `fetch-hyperliquid`.
 - **A file.** A CSV. Use the `venue` column to name the source, such as a brokerage export. Amounts are whole base units. Add `asset_decimals` when the file should be spoken in human units.
 
 ## Proof

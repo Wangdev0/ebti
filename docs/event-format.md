@@ -31,6 +31,7 @@ The hashed body is the record without `id` and without `proof.contentHash`. Obje
 | --- | --- | --- |
 | `signature` | Solana | base58 transaction signature |
 | `log` | Robinhood Chain (`4663`) | `0x` transaction hash |
+| `source` | Hyperliquid | `hyperliquid:<transaction hash>:<market>:<time>:<trade id>:<order id>` |
 | `source` | file import, or any other venue | `file:line` |
 
 A chain proof says which transaction the row came from. It does not ask a node to re-execute that transaction. Recomputing the hash shows the row was not edited after it was sealed.

@@ -274,10 +274,11 @@ function loadFiltered(flags: Flags): { code: number; stderr: string; events?: Ma
 
 function usage(): string {
   return `ebti build --out <events.jsonl> [--solana f] [--robinhood f] [--file f]
+ebti fetch-hyperliquid --account <public-address> --out <events.jsonl> [--since ISO] [--until ISO] [--coin market] [--testnet] [--save-input file.json] [--append]
 ebti show --events <events.jsonl> [--account a] [--venue v] [--action swap] [--asset SYM]
 ebti report --events <events.jsonl>
 ebti verify --events <events.jsonl>
 ebti query --events <events.jsonl> [--account a] [--venue v] [--action swap] [--asset SYM] [--since ISO] [--until ISO]
-ebti ingest --venue <solana|robinhood-chain|file> --input <path> --out <events.jsonl> [--append]
+ebti ingest --venue <solana|robinhood-chain|hyperliquid|hyperliquid-testnet|file> --input <path> --out <events.jsonl> [--append]
 `;
 }
